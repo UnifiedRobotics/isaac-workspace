@@ -1,8 +1,13 @@
+# Isaac Lab v3.0.0 on Isaac Sim 6.2.0. Build `isaac-lab-base` first: ./docker/build-base.sh
+#
 # Usage (from the repo root):
 #   docker compose -f docker/docker-compose.yaml build
 #   docker compose -f docker/docker-compose.yaml run --rm isaac            # shell
 #   docker compose -f docker/docker-compose.yaml run --rm isaac \
 #       bash -c "cd URDE_biped && python scripts/skrl/train.py --task=<TASK> --headless"
+
+# Fixed project name, so volumes are `isaac-workspace_*` no matter where compose is run from.
+name: isaac-workspace
 
 x-isaac-common: &isaac-common
   environment:
@@ -35,7 +40,7 @@ services:
       - isaac-cache-kit:/isaac-sim/kit/cache
       - isaac-data-kit:/isaac-sim/kit/data
       - isaac-cache-ov:/root/.cache/ov
-      - isaac-cache-pip:/root/.cache/pip
+      - isaac-cache-uv:/root/.cache/uv
       - isaac-cache-gl:/root/.cache/nvidia/GLCache
       - isaac-cache-compute:/root/.nv/ComputeCache
       - isaac-data:/root/.local/share/ov/data
@@ -56,7 +61,7 @@ services:
       - isaac-cache-kit:/isaac-sim/kit/cache
       - isaac-data-kit:/isaac-sim/kit/data
       - isaac-cache-ov:/root/.cache/ov
-      - isaac-cache-pip:/root/.cache/pip
+      - isaac-cache-uv:/root/.cache/uv
       - isaac-cache-gl:/root/.cache/nvidia/GLCache
       - isaac-cache-compute:/root/.nv/ComputeCache
       - isaac-data:/root/.local/share/ov/data
@@ -66,7 +71,7 @@ volumes:
   isaac-cache-kit:
   isaac-data-kit:
   isaac-cache-ov:
-  isaac-cache-pip:
+  isaac-cache-uv:
   isaac-cache-gl:
   isaac-cache-compute:
   isaac-data:

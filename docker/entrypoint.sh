@@ -1,13 +1,12 @@
 #!/bin/bash
-# Installs every Isaac Lab project found in $ISAAC_PROJECTS_PATH (editable, no deps re-resolution
-# on later runs), then runs the given command.
+# Installs every Isaac Lab project found in $ISAAC_PROJECTS_PATH into the Isaac Lab venv
+# (editable, no deps re-resolution on later runs), then runs the given command.
 #
 # A project is any directory matching <projects>/<name>/source/<pkg>/setup.py
 # (the Isaac Lab extension template layout).
 set -e
 
 PROJECTS="${ISAAC_PROJECTS_PATH:-/workspace/isaac_projects}"
-PY="${ISAACLAB_PATH}/_isaac_sim/python.sh"
 STAMP_DIR="${HOME}/.cache/isaac_projects_installed"
 mkdir -p "${STAMP_DIR}"
 
@@ -19,7 +18,8 @@ for setup in "${PROJECTS}"/*/source/*/setup.py; do
     # Full install (with deps) the first time or when setup.py changes; otherwise skip.
     if [ ! -f "${stamp}" ] || [ "${setup}" -nt "${stamp}" ]; then
         echo "[isaac-workspace] installing ${name}"
-        "${PY}" -m pip install --quiet -e "${pkg_dir}"
+        # `uv pip` targets the Isaac Lab venv via UV_PYTHON, set by the isaac-lab-base image.
+        uv pip install --quiet -e "${pkg_dir}"
         touch "${stamp}"
     fi
 done
