@@ -1,0 +1,72 @@
+# Usage (from the repo root):
+#   docker compose -f docker/docker-compose.yaml build
+#   docker compose -f docker/docker-compose.yaml run --rm isaac            # shell
+#   docker compose -f docker/docker-compose.yaml run --rm isaac \
+#       bash -c "cd URDE_biped && python scripts/skrl/train.py --task=<TASK> --headless"
+
+x-isaac-common: &isaac-common
+  environment:
+    - ACCEPT_EULA=Y
+    - PRIVACY_CONSENT=Y
+    - OMNI_KIT_ALLOW_ROOT=1
+    - DISPLAY=${DISPLAY:-}
+  network_mode: host
+  stdin_open: true
+  tty: true
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: all
+            capabilities: [gpu]
+
+services:
+  # Development: projects bind-mounted from ./isaac_projects, edits on the host are live.
+  isaac:
+    <<: *isaac-common
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: dev
+    image: isaac-workspace:dev
+    volumes:
+      # Persist Kit / Omniverse / shader caches so startup isn't slow every run.
+      - isaac-cache-kit:/isaac-sim/kit/cache
+      - isaac-data-kit:/isaac-sim/kit/data
+      - isaac-cache-ov:/root/.cache/ov
+      - isaac-cache-pip:/root/.cache/pip
+      - isaac-cache-gl:/root/.cache/nvidia/GLCache
+      - isaac-cache-compute:/root/.nv/ComputeCache
+      - isaac-data:/root/.local/share/ov/data
+      - ../isaac_projects:/workspace/isaac_projects
+      # GUI (play.py viewer): run `xhost +local:` on the host first. Harmless if unused.
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+
+  # Release: projects baked into the image; push this to a remote training machine.
+  isaac-release:
+    <<: *isaac-common
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: release
+    image: isaac-workspace:release
+    volumes:
+      # Persist Kit / Omniverse / shader caches so startup isn't slow every run.
+      - isaac-cache-kit:/isaac-sim/kit/cache
+      - isaac-data-kit:/isaac-sim/kit/data
+      - isaac-cache-ov:/root/.cache/ov
+      - isaac-cache-pip:/root/.cache/pip
+      - isaac-cache-gl:/root/.cache/nvidia/GLCache
+      - isaac-cache-compute:/root/.nv/ComputeCache
+      - isaac-data:/root/.local/share/ov/data
+    profiles: [release]
+
+volumes:
+  isaac-cache-kit:
+  isaac-data-kit:
+  isaac-cache-ov:
+  isaac-cache-pip:
+  isaac-cache-gl:
+  isaac-cache-compute:
+  isaac-data:

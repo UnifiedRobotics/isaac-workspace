@@ -1,0 +1,6 @@
+[submodule "isaac_projects/URDE_biped"]
+	path = isaac_projects/URDE_biped
+	url = https://github.com/UnifiedRobotics/URDE-biped.git
+[submodule "isaac_projects/Twip"]
+	path = isaac_projects/Twip
+	url = https://github.com/UnifiedRobotics/twip_rl.git
