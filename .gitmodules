@@ -4,3 +4,9 @@
 [submodule "isaac_projects/Twip"]
 	path = isaac_projects/Twip
 	url = https://github.com/UnifiedRobotics/twip_rl.git
+[submodule "isaac_projects/isaac_projects/Bipedal_AMP"]
+	path = isaac_projects/isaac_projects/Bipedal_AMP
+	url = https://github.com/UnifiedRobotics/Bipedal_AMP.git
+[submodule "isaac_projects/Bipedal_AMP"]
+	path = isaac_projects/Bipedal_AMP
+	url = https://github.com/UnifiedRobotics/Bipedal_AMP.git
